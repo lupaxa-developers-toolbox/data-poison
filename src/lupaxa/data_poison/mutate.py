@@ -61,9 +61,7 @@ def apply_one(payload: bytes, name: str, rng: random.Random, mode: str) -> bytes
     if name == "insert-control":
         return _text(payload, lambda text: "\x01" + text)
     if name == "unicode-sub":
-        return _text(
-            payload, lambda text: text.replace("a", "\u0430") if "a" in text else text + "\u200b"
-        )
+        return _text(payload, lambda text: text.replace("a", "\u0430") if "a" in text else text + "\u200b")
     if name == "insert-byte":
         return b"\xff" + payload
     if name == "delete-byte":
@@ -110,9 +108,7 @@ def _structured(payload: bytes, name: str, mode: str) -> bytes:
         value = json.loads(payload.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         if mode == "semantic":
-            raise InputError(
-                "semantic mutation needs JSON text. Use --mode syntax or --mode bytes."
-            ) from exc
+            raise InputError("semantic mutation needs JSON text. Use --mode syntax or --mode bytes.") from exc
         return payload + b"}"
     changed = _edit_json(value, name)
     if mode == "syntax":
@@ -165,17 +161,7 @@ def _edit_json(value: object, name: str) -> object:
     return _leaf(value, name)
 
 
-def mutate_payload(
-    payload: bytes,
-    *,
-    count: int,
-    seed: int,
-    style: str,
-    mode: str,
-    strategies: list[str] | None,
-    max_bytes: int,
-    source_name: str,
-) -> list[Case]:
+def mutate_payload(payload: bytes, *, count: int, seed: int, style: str, mode: str, strategies: list[str] | None, max_bytes: int, source_name: str) -> list[Case]:
     """Return new cases. ``payload`` is the untouched original."""
     if style not in STYLES:
         raise UsageError(f"strategy must be one of: {', '.join(STYLES)}")
@@ -226,28 +212,10 @@ def _pick(names: list[str], style: str, rng: random.Random, index: int) -> list[
     return [rng.choice(names)]
 
 
-def mutate_file(
-    path: Path,
-    *,
-    count: int,
-    seed: int,
-    style: str,
-    mode: str,
-    strategies: list[str] | None,
-    max_bytes: int,
-) -> list[Case]:
+def mutate_file(path: Path, *, count: int, seed: int, style: str, mode: str, strategies: list[str] | None, max_bytes: int) -> list[Case]:
     before = path.stat().st_mtime_ns
     payload = path.read_bytes()
-    cases = mutate_payload(
-        payload,
-        count=count,
-        seed=seed,
-        style=style,
-        mode=mode,
-        strategies=strategies,
-        max_bytes=max_bytes,
-        source_name=path.name,
-    )
+    cases = mutate_payload(payload, count=count, seed=seed, style=style, mode=mode, strategies=strategies, max_bytes=max_bytes, source_name=path.name)
     if path.stat().st_mtime_ns != before or path.read_bytes() != payload:
         raise InputError(f"{path} changed during mutation")
     return cases

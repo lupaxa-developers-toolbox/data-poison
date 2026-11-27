@@ -64,9 +64,7 @@ def render_report(body: dict[str, Any], fmt: str) -> str:
 
 
 def _text(body: dict[str, Any]) -> str:
-    lines = [
-        f"{key}: {value}" for key, value in body.items() if not isinstance(value, (dict, list))
-    ]
+    lines = [f"{key}: {value}" for key, value in body.items() if not isinstance(value, (dict, list))]
     return "\n".join(lines) + "\n"
 
 

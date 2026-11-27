@@ -21,51 +21,13 @@ class Profile:
 
 
 PROFILES: dict[str, Profile] = {
-    "mild": Profile(
-        "mild",
-        "Common edges: empty values, whitespace, nulls, and small boundaries.",
-        frozenset({"valid"}),
-        frozenset({"mild"}),
-        0,
-        0,
-        1,
-    ),
-    "awkward": Profile(
-        "awkward",
-        "Valid input that breaks casual assumptions about text, dates, and shape.",
-        frozenset({"valid"}),
-        frozenset({"mild", "awkward"}),
-        0,
-        1,
-        2,
-    ),
-    "hostile": Profile(
-        "hostile",
-        "Invalid types, schema breaks, encoding problems, and malformed syntax.",
-        frozenset({"invalid", "malformed"}),
-        frozenset({"hostile"}),
-        1,
-        2,
-        3,
-    ),
+    "mild": Profile("mild", "Common edges: empty values, whitespace, nulls, and small boundaries.", frozenset({"valid"}), frozenset({"mild"}), 0, 0, 1),
+    "awkward": Profile("awkward", "Valid input that breaks casual assumptions about text, dates, and shape.", frozenset({"valid"}), frozenset({"mild", "awkward"}), 0, 1, 2),
+    "hostile": Profile("hostile", "Invalid types, schema breaks, encoding problems, and malformed syntax.", frozenset({"invalid", "malformed"}), frozenset({"hostile"}), 1, 2, 3),
     "nightmare": Profile(
-        "nightmare",
-        "Combined Unicode, nesting, truncation, and mixed validity.",
-        frozenset({"valid", "invalid", "malformed"}),
-        frozenset({"awkward", "hostile", "nightmare"}),
-        2,
-        4,
-        4,
+        "nightmare", "Combined Unicode, nesting, truncation, and mixed validity.", frozenset({"valid", "invalid", "malformed"}), frozenset({"awkward", "hostile", "nightmare"}), 2, 4, 4
     ),
-    "apocalypse": Profile(
-        "apocalypse",
-        "Extreme but bounded size, depth, and parser pressure.",
-        frozenset({"valid", "invalid", "malformed"}),
-        frozenset({"nightmare", "apocalypse"}),
-        3,
-        8,
-        5,
-    ),
+    "apocalypse": Profile("apocalypse", "Extreme but bounded size, depth, and parser pressure.", frozenset({"valid", "invalid", "malformed"}), frozenset({"nightmare", "apocalypse"}), 3, 8, 5),
 }
 
 

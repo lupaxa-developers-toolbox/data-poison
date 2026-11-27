@@ -96,18 +96,7 @@ def register(spec: Spec) -> Spec:
 
 
 def fixed(
-    identifier: str,
-    *,
-    category: str,
-    name: str,
-    payload: str | bytes,
-    validity: str,
-    contract: str,
-    risk: str,
-    tags: tuple[str, ...],
-    explanation: str,
-    intended: str,
-    encoding: str = "utf-8",
+    identifier: str, *, category: str, name: str, payload: str | bytes, validity: str, contract: str, risk: str, tags: tuple[str, ...], explanation: str, intended: str, encoding: str = "utf-8"
 ) -> Spec:
     raw = payload if isinstance(payload, bytes) else payload.encode("utf-8")
 
@@ -134,18 +123,7 @@ def fixed(
 
 
 def parameterised(
-    identifier: str,
-    *,
-    category: str,
-    name: str,
-    build: Builder,
-    validity: str,
-    contract: str,
-    risk: str,
-    tags: tuple[str, ...],
-    explanation: str,
-    intended: str,
-    encoding: str = "utf-8",
+    identifier: str, *, category: str, name: str, build: Builder, validity: str, contract: str, risk: str, tags: tuple[str, ...], explanation: str, intended: str, encoding: str = "utf-8"
 ) -> Spec:
     return register(
         Spec(
@@ -179,9 +157,7 @@ def lookup(name: str) -> Spec:
     specs = load()
     if name in specs:
         return specs[name]
-    matches = [
-        spec for key, spec in specs.items() if key.endswith("." + name) or key.endswith(name)
-    ]
+    matches = [spec for key, spec in specs.items() if key.endswith("." + name) or key.endswith(name)]
     exact = [spec for spec in matches if spec.identifier.split(".")[-1] == name]
     chosen = exact or matches
     if len(chosen) == 1:

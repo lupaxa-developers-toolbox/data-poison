@@ -17,30 +17,13 @@ from lupaxa.data_poison.mutate import mutate_file
 from lupaxa.data_poison.output import write_cases
 from lupaxa.data_poison.profiles import PROFILES, get_profile
 from lupaxa.data_poison.recipe import execute_recipe, validate_recipe
-from lupaxa.data_poison.report import (
-    execution_summary,
-    failures,
-    generation_summary,
-    load_report,
-    render_report,
-)
+from lupaxa.data_poison.report import execution_summary, failures, generation_summary, load_report, render_report
 from lupaxa.data_poison.runner import run_cases
 from lupaxa.data_poison.schema_gen import generate_schema_cases, load_schema
 from lupaxa.data_poison.shrink import shrink_payload
 from lupaxa.data_poison.version import __version__
 
-GENERATORS = (
-    "generate",
-    "unicode",
-    "numbers",
-    "dates",
-    "urls",
-    "emails",
-    "filenames",
-    "json",
-    "csv",
-    "xml",
-)
+GENERATORS = ("generate", "unicode", "numbers", "dates", "urls", "emails", "filenames", "json", "csv", "xml")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -54,17 +37,13 @@ def build_parser() -> argparse.ArgumentParser:
     schema = sub.add_parser("schema", help="Generate cases from a JSON Schema document.")
     schema.add_argument("schema_path", type=Path)
     add_generation(schema)
-    schema.add_argument(
-        "--mode", default="mixed", choices=["valid", "invalid", "boundary", "mixed"]
-    )
+    schema.add_argument("--mode", default="mixed", choices=["valid", "invalid", "boundary", "mixed"])
     schema.add_argument("--permissive", action="store_true")
 
     mutate = sub.add_parser("mutate", help="Mutate a copy of a file.")
     mutate.add_argument("source", type=Path)
     add_generation(mutate)
-    mutate.add_argument(
-        "--strategy", default="single", choices=["single", "combined", "systematic", "random"]
-    )
+    mutate.add_argument("--strategy", default="single", choices=["single", "combined", "systematic", "random"])
     mutate.add_argument("--mode", default="syntax", choices=["semantic", "syntax", "bytes"])
 
     recipe = sub.add_parser("recipe", help="Validate or run a TOML recipe.")
@@ -210,9 +189,7 @@ def dispatch(args: argparse.Namespace, settings: dict[str, object]) -> int:
     return run_generate(args, settings)
 
 
-def _opt(
-    args: argparse.Namespace, settings: dict[str, object], name: str, default: object = None
-) -> object:
+def _opt(args: argparse.Namespace, settings: dict[str, object], name: str, default: object = None) -> object:
     value = getattr(args, name, None)
     if value is None:
         return settings.get(name, default)
@@ -339,10 +316,7 @@ def run_test(args: argparse.Namespace, settings: dict[str, object]) -> int:
         max_depth=_as_int(_opt(args, settings, "max_depth", 32), 32),
         max_total_bytes=_as_int(_opt(args, settings, "max_total_bytes", 100 << 20), 100 << 20),
     )
-    timeout = _as_float(
-        args.timeout if args.timeout is not None else settings.get("timeout_seconds"),
-        5.0,
-    )
+    timeout = _as_float(args.timeout if args.timeout is not None else settings.get("timeout_seconds"), 5.0)
     results = run_cases(
         cases,
         command=args.command,
@@ -393,11 +367,7 @@ def run_recipe(args: argparse.Namespace) -> int:
         sys.stdout.write(body)
     manifest = output.get("manifest") if isinstance(output, dict) else None
     if isinstance(manifest, str) and manifest:
-        write_manifest(
-            (args.recipe_path.parent / manifest).resolve(),
-            cases,
-            force=args.force,
-        )
+        write_manifest((args.recipe_path.parent / manifest).resolve(), cases, force=args.force)
     return 0
 
 
@@ -431,13 +401,7 @@ def run_replay(args: argparse.Namespace) -> int:
 
 def run_shrink(args: argparse.Namespace) -> int:
     original = args.source.read_bytes()
-    report = shrink_payload(
-        original,
-        command=args.command,
-        predicate=args.predicate,
-        attempts=args.attempts,
-        timeout=args.timeout,
-    )
+    report = shrink_payload(original, command=args.command, predicate=args.predicate, attempts=args.attempts, timeout=args.timeout)
     if args.source.read_bytes() != original:
         raise UsageError(f"{args.source} was modified")
     if args.output:

@@ -129,12 +129,8 @@ def test_schema_valid_and_invalid(tmp_path: Path) -> None:
     }
     path = tmp_path / "customer.schema.json"
     path.write_text(json.dumps(schema), encoding="utf-8")
-    valid = generate_schema_cases(
-        schema, count=4, seed=1, mode="valid", strict=True, schema_name=str(path), max_bytes=10000
-    )
-    invalid = generate_schema_cases(
-        schema, count=4, seed=1, mode="invalid", strict=True, schema_name=str(path), max_bytes=10000
-    )
+    valid = generate_schema_cases(schema, count=4, seed=1, mode="valid", strict=True, schema_name=str(path), max_bytes=10000)
+    invalid = generate_schema_cases(schema, count=4, seed=1, mode="invalid", strict=True, schema_name=str(path), max_bytes=10000)
     validator = Draft202012Validator(schema)
     for case in valid:
         validator.validate(json.loads(case.payload))
@@ -148,17 +144,12 @@ def test_schema_valid_and_invalid(tmp_path: Path) -> None:
 def test_schema_rejects_remote_ref() -> None:
     schema = {"$ref": "https://example.com/schema.json"}
     with pytest.raises(InputError, match="unsupported"):
-        generate_schema_cases(
-            schema, count=1, seed=1, mode="valid", strict=True, schema_name="remote", max_bytes=1000
-        )
+        generate_schema_cases(schema, count=1, seed=1, mode="valid", strict=True, schema_name="remote", max_bytes=1000)
 
 
 def test_runner_classifies_accept_and_reject(tmp_path: Path) -> None:
     program = tmp_path / "check.py"
-    program.write_text(
-        "import sys\ndata = sys.stdin.buffer.read()\nsys.exit(0 if data.startswith(b'{') else 1)\n",
-        encoding="utf-8",
-    )
+    program.write_text("import sys\ndata = sys.stdin.buffer.read()\nsys.exit(0 if data.startswith(b'{') else 1)\n", encoding="utf-8")
     code = main(
         [
             "test",
@@ -181,10 +172,7 @@ def test_shrink_preserves_failure_and_original(tmp_path: Path) -> None:
     source = tmp_path / "fail.bin"
     source.write_bytes(b"KEEP" + b"x" * 40)
     program = tmp_path / "need.py"
-    program.write_text(
-        "import sys\ndata = sys.stdin.buffer.read()\nsys.exit(1 if b'KEEP' in data else 0)\n",
-        encoding="utf-8",
-    )
+    program.write_text("import sys\ndata = sys.stdin.buffer.read()\nsys.exit(1 if b'KEEP' in data else 0)\n", encoding="utf-8")
     out = tmp_path / "small.bin"
     code = main(
         [

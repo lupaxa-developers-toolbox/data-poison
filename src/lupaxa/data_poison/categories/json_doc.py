@@ -11,176 +11,32 @@ _C = "json"
 
 def _j(identifier: str, name: str, payload: str, validity: str, risk: str, why: str) -> None:
     contract = "json-syntax" if validity != "malformed" else "json-syntax"
-    fixed(
-        identifier,
-        category=_C,
-        name=name,
-        payload=payload,
-        validity=validity,
-        contract=contract,
-        risk=risk,
-        tags=("json",),
-        explanation=why,
-        intended="A JSON parser or a schema check.",
-    )
+    fixed(identifier, category=_C, name=name, payload=payload, validity=validity, contract=contract, risk=risk, tags=("json",), explanation=why, intended="A JSON parser or a schema check.")
 
 
 _j("json.empty-object", "Empty Object", "{}", "valid", "mild", "An empty object.")
 _j("json.empty-array", "Empty Array", "[]", "valid", "mild", "An empty array.")
-_j(
-    "json.nested-object",
-    "Nested Object",
-    '{"a":{"b":1}}',
-    "valid",
-    "awkward",
-    "One level of nesting.",
-)
+_j("json.nested-object", "Nested Object", '{"a":{"b":1}}', "valid", "awkward", "One level of nesting.")
 _j("json.nested-array", "Nested Array", "[[1]]", "valid", "awkward", "An array inside an array.")
-_j(
-    "json.mixed-array",
-    "Mixed Array",
-    '[1, "a", null, true]',
-    "valid",
-    "awkward",
-    "Several JSON types in one array.",
-)
+_j("json.mixed-array", "Mixed Array", '[1, "a", null, true]', "valid", "awkward", "Several JSON types in one array.")
 _j("json.null", "Null", "null", "valid", "mild", "JSON null.")
-_j(
-    "json.empty-string",
-    "Empty String",
-    '{"": ""}',
-    "valid",
-    "awkward",
-    "An empty name and an empty value.",
-)
-_j(
-    "json.large-int",
-    "Large Integer",
-    '{"n": ' + ("9" * 40) + "}",
-    "valid",
-    "nightmare",
-    "A JSON number wider than 64 bits.",
-)
-_j(
-    "json.small-decimal",
-    "Small Decimal",
-    '{"n": 1e-20}',
-    "valid",
-    "awkward",
-    "A small decimal in JSON number form.",
-)
-_j(
-    "json.unicode",
-    "Unicode String",
-    '{"s": "café\\u0000"}',
-    "valid",
-    "awkward",
-    "A non-ASCII character and an escaped NUL.",
-)
-_j(
-    "json.escaped",
-    "Escaped Characters",
-    '{"s": "\\"\\\\\\/\\b\\f\\n\\r\\t"}',
-    "valid",
-    "awkward",
-    "The JSON escapes.",
-)
-_j(
-    "json.duplicate-keys",
-    "Duplicate Keys",
-    '{"a": 1, "a": 2}',
-    "valid",
-    "hostile",
-    "Duplicate names are legal JSON and ambiguous. Parsers disagree about which value wins.",
-)
-_j(
-    "json.unterminated-string",
-    "Unterminated String",
-    '{"a": "hi}',
-    "malformed",
-    "hostile",
-    "The string never closes.",
-)
-_j(
-    "json.invalid-escape",
-    "Invalid Escape",
-    '{"a": "\\q"}',
-    "malformed",
-    "hostile",
-    "\\q is not a JSON escape.",
-)
-_j(
-    "json.missing-comma",
-    "Missing Comma",
-    '{"a": 1 "b": 2}',
-    "malformed",
-    "hostile",
-    "Two members and no comma.",
-)
-_j(
-    "json.trailing-comma",
-    "Trailing Comma",
-    '{"a": 1,}',
-    "malformed",
-    "hostile",
-    "A comma before the closing brace.",
-)
-_j(
-    "json.missing-colon",
-    "Missing Colon",
-    '{"a" 1}',
-    "malformed",
-    "hostile",
-    "A name with no colon.",
-)
-_j(
-    "json.unquoted-key",
-    "Unquoted Name",
-    "{a: 1}",
-    "malformed",
-    "hostile",
-    "JSON names must be quoted.",
-)
-_j(
-    "json.truncated-array",
-    "Truncated Array",
-    "[1, 2",
-    "malformed",
-    "hostile",
-    "The array never closes.",
-)
-_j(
-    "json.truncated-object",
-    "Truncated Object",
-    '{"a": 1',
-    "malformed",
-    "hostile",
-    "The object never closes.",
-)
-_j(
-    "json.bad-number",
-    "Invalid Number",
-    '{"a": 01}',
-    "malformed",
-    "hostile",
-    "A leading zero is not a JSON number.",
-)
-_j(
-    "json.trailing-content",
-    "Trailing Content",
-    "{}{}",
-    "malformed",
-    "hostile",
-    "A second value after a complete document.",
-)
-_j(
-    "json.bad-unicode-escape",
-    "Broken Unicode Escape",
-    '{"a": "\\u12"}',
-    "malformed",
-    "hostile",
-    "A short \\u escape.",
-)
+_j("json.empty-string", "Empty String", '{"": ""}', "valid", "awkward", "An empty name and an empty value.")
+_j("json.large-int", "Large Integer", '{"n": ' + ("9" * 40) + "}", "valid", "nightmare", "A JSON number wider than 64 bits.")
+_j("json.small-decimal", "Small Decimal", '{"n": 1e-20}', "valid", "awkward", "A small decimal in JSON number form.")
+_j("json.unicode", "Unicode String", '{"s": "café\\u0000"}', "valid", "awkward", "A non-ASCII character and an escaped NUL.")
+_j("json.escaped", "Escaped Characters", '{"s": "\\"\\\\\\/\\b\\f\\n\\r\\t"}', "valid", "awkward", "The JSON escapes.")
+_j("json.duplicate-keys", "Duplicate Keys", '{"a": 1, "a": 2}', "valid", "hostile", "Duplicate names are legal JSON and ambiguous. Parsers disagree about which value wins.")
+_j("json.unterminated-string", "Unterminated String", '{"a": "hi}', "malformed", "hostile", "The string never closes.")
+_j("json.invalid-escape", "Invalid Escape", '{"a": "\\q"}', "malformed", "hostile", "\\q is not a JSON escape.")
+_j("json.missing-comma", "Missing Comma", '{"a": 1 "b": 2}', "malformed", "hostile", "Two members and no comma.")
+_j("json.trailing-comma", "Trailing Comma", '{"a": 1,}', "malformed", "hostile", "A comma before the closing brace.")
+_j("json.missing-colon", "Missing Colon", '{"a" 1}', "malformed", "hostile", "A name with no colon.")
+_j("json.unquoted-key", "Unquoted Name", "{a: 1}", "malformed", "hostile", "JSON names must be quoted.")
+_j("json.truncated-array", "Truncated Array", "[1, 2", "malformed", "hostile", "The array never closes.")
+_j("json.truncated-object", "Truncated Object", '{"a": 1', "malformed", "hostile", "The object never closes.")
+_j("json.bad-number", "Invalid Number", '{"a": 01}', "malformed", "hostile", "A leading zero is not a JSON number.")
+_j("json.trailing-content", "Trailing Content", "{}{}", "malformed", "hostile", "A second value after a complete document.")
+_j("json.bad-unicode-escape", "Broken Unicode Escape", '{"a": "\\u12"}', "malformed", "hostile", "A short \\u escape.")
 
 
 def _deep(rng: random.Random, options: Options) -> bytes:

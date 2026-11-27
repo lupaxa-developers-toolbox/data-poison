@@ -16,16 +16,7 @@ from pathlib import Path
 from lupaxa.data_poison.errors import UsageError
 from lupaxa.data_poison.models import Case
 
-CLASSIFICATIONS = (
-    "passed",
-    "rejected_expected",
-    "unexpected_acceptance",
-    "unexpected_rejection",
-    "crash",
-    "timeout",
-    "execution_error",
-    "inconclusive",
-)
+CLASSIFICATIONS = ("passed", "rejected_expected", "unexpected_acceptance", "unexpected_rejection", "crash", "timeout", "execution_error", "inconclusive")
 
 
 @dataclass
@@ -68,9 +59,7 @@ def parse_command(command: str) -> list[str]:
     return parts
 
 
-def _classify(
-    case: Case, code: int | None, signal: int | None, timed_out: bool, expect: str
-) -> tuple[str, str, str]:
+def _classify(case: Case, code: int | None, signal: int | None, timed_out: bool, expect: str) -> tuple[str, str, str]:
     if timed_out:
         return "timeout", "finish within the timeout", "timed out"
     if signal:
@@ -94,52 +83,20 @@ def _classify(
     return "inconclusive", expected, f"exit {code}"
 
 
-def run_cases(
-    cases: list[Case],
-    *,
-    command: str,
-    input_mode: str,
-    timeout: float,
-    capture_bytes: int,
-    expect: str = "by-validity",
-    keep_temporary: bool = False,
-) -> list[RunResult]:
+def run_cases(cases: list[Case], *, command: str, input_mode: str, timeout: float, capture_bytes: int, expect: str = "by-validity", keep_temporary: bool = False) -> list[RunResult]:
     """Execute ``command`` once per case. A non-zero exit is not a crash."""
     if input_mode not in {"stdin", "file", "argument"}:
         raise UsageError("input-mode must be stdin, file, or argument")
     template = parse_command(command)
-    if (
-        input_mode in {"file", "argument"}
-        and "{input}" not in template
-        and input_mode == "argument"
-    ):
+    if input_mode in {"file", "argument"} and "{input}" not in template and input_mode == "argument":
         raise UsageError("argument mode needs a {input} placeholder")
     results: list[RunResult] = []
     for case in cases:
-        results.append(
-            _one(
-                case,
-                template=template,
-                input_mode=input_mode,
-                timeout=timeout,
-                capture_bytes=capture_bytes,
-                expect=expect,
-                keep_temporary=keep_temporary,
-            )
-        )
+        results.append(_one(case, template=template, input_mode=input_mode, timeout=timeout, capture_bytes=capture_bytes, expect=expect, keep_temporary=keep_temporary))
     return results
 
 
-def _one(
-    case: Case,
-    *,
-    template: list[str],
-    input_mode: str,
-    timeout: float,
-    capture_bytes: int,
-    expect: str,
-    keep_temporary: bool,
-) -> RunResult:
+def _one(case: Case, *, template: list[str], input_mode: str, timeout: float, capture_bytes: int, expect: str, keep_temporary: bool) -> RunResult:
     temporary: Path | None = None
     argv = list(template)
     stdin_bytes = case.payload if input_mode == "stdin" else None
@@ -158,13 +115,7 @@ def _one(
     err = b""
     truncated = False
     try:
-        completed = subprocess.run(
-            argv,
-            input=stdin_bytes,
-            capture_output=True,
-            timeout=timeout,
-            check=False,
-        )
+        completed = subprocess.run(argv, input=stdin_bytes, capture_output=True, timeout=timeout, check=False)
         code = completed.returncode
         if code < 0:
             signal = -code
@@ -178,21 +129,7 @@ def _one(
     except OSError as exc:
         err = str(exc).encode()
         classification, expected, observed = "execution_error", "a launched process", str(exc)
-        return _result(
-            case,
-            classification,
-            None,
-            None,
-            started,
-            out,
-            err,
-            False,
-            expected,
-            observed,
-            argv,
-            temporary,
-            keep_temporary,
-        )
+        return _result(case, classification, None, None, started, out, err, False, expected, observed, argv, temporary, keep_temporary)
     if len(out) > capture_bytes:
         out = out[:capture_bytes]
         truncated = True
@@ -200,21 +137,7 @@ def _one(
         err = err[:capture_bytes]
         truncated = True
     classification, expected, observed = _classify(case, code, signal, timed_out, expect)
-    return _result(
-        case,
-        classification,
-        code,
-        signal,
-        started,
-        out,
-        err,
-        truncated,
-        expected,
-        observed,
-        argv,
-        temporary,
-        keep_temporary,
-    )
+    return _result(case, classification, code, signal, started, out, err, truncated, expected, observed, argv, temporary, keep_temporary)
 
 
 def _result(

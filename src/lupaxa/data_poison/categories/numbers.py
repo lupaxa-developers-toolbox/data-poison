@@ -10,9 +10,7 @@ from lupaxa.data_poison.catalogue import Options, fixed, parameterised
 _C = "numbers"
 
 
-def _t(
-    identifier: str, name: str, payload: str, validity: str, contract: str, risk: str, why: str
-) -> None:
+def _t(identifier: str, name: str, payload: str, validity: str, contract: str, risk: str, why: str) -> None:
     fixed(
         identifier,
         category=_C,
@@ -28,141 +26,21 @@ def _t(
 
 
 _t("numbers.zero", "Zero", "0", "valid", "integer-text", "mild", "Zero.")
-_t(
-    "numbers.negative-zero",
-    "Negative Zero",
-    "-0",
-    "valid",
-    "integer-text",
-    "awkward",
-    "Negative zero as text.",
-)
-_t(
-    "numbers.explicit-plus",
-    "Explicit Plus",
-    "+42",
-    "valid",
-    "numeric-text",
-    "awkward",
-    "A leading plus. JSON numbers reject it.",
-)
-_t(
-    "numbers.leading-zeros",
-    "Leading Zeros",
-    "007",
-    "valid",
-    "numeric-text",
-    "awkward",
-    "Leading zeros. Not a JSON number.",
-)
-_t(
-    "numbers.whitespace",
-    "Whitespace Around Number",
-    " 42 ",
-    "valid",
-    "numeric-text",
-    "mild",
-    "Spaces around a number.",
-)
-_t(
-    "numbers.thousands",
-    "Thousands Separator",
-    "1,000",
-    "invalid",
-    "integer-text",
-    "awkward",
-    "A comma thousands separator is not a plain integer.",
-)
-_t(
-    "numbers.locale-decimal",
-    "Locale Decimal",
-    "1,5",
-    "invalid",
-    "integer-text",
-    "awkward",
-    "A comma used as a decimal mark.",
-)
-_t(
-    "numbers.empty",
-    "Empty Numeric String",
-    "",
-    "malformed",
-    "numeric-text",
-    "hostile",
-    "No digits at all.",
-)
-_t(
-    "numbers.invalid-token",
-    "Invalid Token",
-    "12abc",
-    "malformed",
-    "numeric-text",
-    "hostile",
-    "Digits followed by letters.",
-)
-_t(
-    "numbers.numeric-string",
-    "Numeric String",
-    '"42"',
-    "valid",
-    "json-string",
-    "awkward",
-    "A JSON string that looks like a number.",
-)
-_t(
-    "numbers.scientific",
-    "Scientific Notation",
-    "1e309",
-    "valid",
-    "numeric-text",
-    "hostile",
-    "An exponent many floats cannot hold.",
-)
-_t(
-    "numbers.exponent.large",
-    "Large Exponent",
-    "1e+9999",
-    "valid",
-    "numeric-text",
-    "apocalypse",
-    "A huge exponent.",
-)
-_t(
-    "numbers.exponent.small",
-    "Small Exponent",
-    "1e-9999",
-    "valid",
-    "numeric-text",
-    "apocalypse",
-    "A tiny exponent.",
-)
-_t(
-    "numbers.json-overflow",
-    "JSON Number Overflow",
-    "1e309",
-    "valid",
-    "json-number",
-    "hostile",
-    "Valid JSON number text that overflows IEEE-754.",
-)
-_t(
-    "numbers.json.nan",
-    "JSON NaN",
-    "NaN",
-    "malformed",
-    "json-number",
-    "hostile",
-    "NaN is not a JSON numeric literal.",
-)
-_t(
-    "numbers.json.infinity",
-    "JSON Infinity",
-    "Infinity",
-    "malformed",
-    "json-number",
-    "hostile",
-    "Infinity is not a JSON numeric literal.",
-)
+_t("numbers.negative-zero", "Negative Zero", "-0", "valid", "integer-text", "awkward", "Negative zero as text.")
+_t("numbers.explicit-plus", "Explicit Plus", "+42", "valid", "numeric-text", "awkward", "A leading plus. JSON numbers reject it.")
+_t("numbers.leading-zeros", "Leading Zeros", "007", "valid", "numeric-text", "awkward", "Leading zeros. Not a JSON number.")
+_t("numbers.whitespace", "Whitespace Around Number", " 42 ", "valid", "numeric-text", "mild", "Spaces around a number.")
+_t("numbers.thousands", "Thousands Separator", "1,000", "invalid", "integer-text", "awkward", "A comma thousands separator is not a plain integer.")
+_t("numbers.locale-decimal", "Locale Decimal", "1,5", "invalid", "integer-text", "awkward", "A comma used as a decimal mark.")
+_t("numbers.empty", "Empty Numeric String", "", "malformed", "numeric-text", "hostile", "No digits at all.")
+_t("numbers.invalid-token", "Invalid Token", "12abc", "malformed", "numeric-text", "hostile", "Digits followed by letters.")
+_t("numbers.numeric-string", "Numeric String", '"42"', "valid", "json-string", "awkward", "A JSON string that looks like a number.")
+_t("numbers.scientific", "Scientific Notation", "1e309", "valid", "numeric-text", "hostile", "An exponent many floats cannot hold.")
+_t("numbers.exponent.large", "Large Exponent", "1e+9999", "valid", "numeric-text", "apocalypse", "A huge exponent.")
+_t("numbers.exponent.small", "Small Exponent", "1e-9999", "valid", "numeric-text", "apocalypse", "A tiny exponent.")
+_t("numbers.json-overflow", "JSON Number Overflow", "1e309", "valid", "json-number", "hostile", "Valid JSON number text that overflows IEEE-754.")
+_t("numbers.json.nan", "JSON NaN", "NaN", "malformed", "json-number", "hostile", "NaN is not a JSON numeric literal.")
+_t("numbers.json.infinity", "JSON Infinity", "Infinity", "malformed", "json-number", "hostile", "Infinity is not a JSON numeric literal.")
 
 
 def _bounds(rng: random.Random, options: Options) -> bytes:
@@ -188,9 +66,7 @@ parameterised(
     contract="integer-width",
     risk="awkward",
     tags=("boundary",),
-    explanation=(
-        "Minimum and maximum for the requested width and signedness. Default is signed 32-bit."
-    ),
+    explanation=("Minimum and maximum for the requested width and signedness. Default is signed 32-bit."),
     intended="Off-by-one checks at the ends of an integer width.",
 )
 
@@ -229,9 +105,7 @@ parameterised(
     contract="ieee-754-binary64",
     risk="awkward",
     tags=("float",),
-    explanation=(
-        "The double just above 1.0. It is not the decimal 1.0000000000000002 in every printer."
-    ),
+    explanation=("The double just above 1.0. It is not the decimal 1.0000000000000002 in every printer."),
     intended="Decimal formatting that assumes binary floats are exact.",
 )
 

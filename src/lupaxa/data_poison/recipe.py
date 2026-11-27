@@ -74,11 +74,7 @@ def validate_recipe(loaded: dict[str, Any], path: Path) -> list[str]:
             for key in ("path", "manifest"):
                 if key in output and not isinstance(output[key], str):
                     errors.append(f"output.{key} must be a string")
-                elif (
-                    key in output
-                    and Path(output[key]).is_absolute()
-                    and ".." in Path(output[key]).parts
-                ):
+                elif key in output and Path(output[key]).is_absolute() and ".." in Path(output[key]).parts:
                     errors.append(f"output.{key} is not a usable path")
     schema = loaded.get("schema")
     if isinstance(schema, str):
@@ -159,10 +155,4 @@ def execute_recipe(path: Path, *, count: int | None = None, seed: int | None = N
     categories = loaded.get("categories")
     if isinstance(categories, str):
         categories = [categories]
-    return generate(
-        count=total,
-        seed=chosen_seed,
-        profile=profile,
-        categories=categories if isinstance(categories, list) else None,
-        validity=str(loaded.get("validity", "all")),
-    )
+    return generate(count=total, seed=chosen_seed, profile=profile, categories=categories if isinstance(categories, list) else None, validity=str(loaded.get("validity", "all")))

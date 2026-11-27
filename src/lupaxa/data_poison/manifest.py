@@ -54,9 +54,7 @@ def atomic_write(path: Path, body: bytes, *, force: bool) -> None:
     temporary.replace(path)
 
 
-def write_manifest(
-    path: Path, cases: list[Case], *, force: bool, payload_mode: str = "inline"
-) -> None:
+def write_manifest(path: Path, cases: list[Case], *, force: bool, payload_mode: str = "inline") -> None:
     body = json.dumps(document(cases, payload_mode=payload_mode), indent=2).encode() + b"\n"
     atomic_write(path, body, force=force)
 
@@ -123,8 +121,6 @@ def load_manifest(path: Path) -> list[tuple[dict[str, object], bytes]]:
         digest = hashlib.sha256(payload).hexdigest()
         claimed = record.get("payload_sha256")
         if claimed and claimed != digest:
-            raise IntegrityError(
-                f"case {record.get('case_id')} hash is {digest}, manifest says {claimed}"
-            )
+            raise IntegrityError(f"case {record.get('case_id')} hash is {digest}, manifest says {claimed}")
         loaded.append((record, payload))
     return loaded

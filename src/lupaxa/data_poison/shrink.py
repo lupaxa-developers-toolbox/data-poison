@@ -41,9 +41,7 @@ class ShrinkReport:
         }
 
 
-def _fails(
-    payload: bytes, command: str, predicate: str, timeout: float, origin: int | None
-) -> bool:
+def _fails(payload: bytes, command: str, predicate: str, timeout: float, origin: int | None) -> bool:
     case = Case(
         case_id="shrink",
         category="shrink",
@@ -55,9 +53,7 @@ def _fails(
         explanation="Candidate.",
         intended="Preserve the selected failure.",
     )
-    result = run_cases(
-        cases=[case], command=command, input_mode="stdin", timeout=timeout, capture_bytes=4096
-    )[0]
+    result = run_cases(cases=[case], command=command, input_mode="stdin", timeout=timeout, capture_bytes=4096)[0]
     if predicate == "timeout":
         return result.classification == "timeout"
     if predicate == "nonzero":
@@ -69,14 +65,7 @@ def _fails(
     raise UsageError(f"unknown predicate {predicate!r}")
 
 
-def shrink_payload(
-    payload: bytes,
-    *,
-    command: str,
-    predicate: str = "same-exit",
-    attempts: int = 200,
-    timeout: float = 2.0,
-) -> ShrinkReport:
+def shrink_payload(payload: bytes, *, command: str, predicate: str = "same-exit", attempts: int = 200, timeout: float = 2.0) -> ShrinkReport:
     """Reduce ``payload`` while ``command`` still fails the same way."""
     if predicate not in PREDICATES:
         raise UsageError(f"predicate must be one of: {', '.join(PREDICATES)}")
@@ -92,9 +81,7 @@ def shrink_payload(
         explanation="Original.",
         intended="Establish the failure to preserve.",
     )
-    first = run_cases(
-        cases=[probe], command=command, input_mode="stdin", timeout=timeout, capture_bytes=4096
-    )[0]
+    first = run_cases(cases=[probe], command=command, input_mode="stdin", timeout=timeout, capture_bytes=4096)[0]
     origin = first.signal if predicate == "same-signal" else first.exit_code
     if not _fails(payload, command, predicate, timeout, origin):
         return ShrinkReport(len(payload), len(payload), 1, 0, predicate, False, payload)
@@ -148,12 +135,4 @@ def shrink_payload(
         second = consider(current)
     else:
         second = False
-    return ShrinkReport(
-        original_size=len(payload),
-        final_size=len(current),
-        attempts=used,
-        reductions=reductions,
-        predicate=predicate,
-        consistent=second,
-        payload=current,
-    )
+    return ShrinkReport(original_size=len(payload), final_size=len(current), attempts=used, reductions=reductions, predicate=predicate, consistent=second, payload=current)

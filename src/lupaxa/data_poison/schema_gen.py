@@ -227,33 +227,17 @@ def _invalid_value(schema: dict[str, Any], root: dict[str, Any]) -> tuple[Any, s
     return 1, "type"
 
 
-def generate_schema_cases(
-    schema: dict[str, Any],
-    *,
-    count: int,
-    seed: int,
-    mode: str,
-    strict: bool,
-    schema_name: str,
-    max_bytes: int,
-) -> list[Case]:
+def generate_schema_cases(schema: dict[str, Any], *, count: int, seed: int, mode: str, strict: bool, schema_name: str, max_bytes: int) -> list[Case]:
     if mode not in MODES:
         raise UsageError(f"mode must be one of: {', '.join(sorted(MODES))}")
     problems = unsupported(schema)
     if problems and strict:
-        raise InputError(
-            "unsupported schema keyword "
-            f"{problems[0]!r}. Strict mode will not claim the output is schema-valid."
-        )
+        raise InputError(f"unsupported schema keyword {problems[0]!r}. Strict mode will not claim the output is schema-valid.")
     rng = random.Random(seed)
     validator = Draft202012Validator(schema)
     cases: list[Case] = []
     for index in range(count):
-        use_invalid = (
-            mode == "invalid"
-            or (mode == "mixed" and index % 2)
-            or (mode == "boundary" and index % 2)
-        )
+        use_invalid = mode == "invalid" or (mode == "mixed" and index % 2) or (mode == "boundary" and index % 2)
         if use_invalid:
             value, broken = _invalid_value(schema, schema)
             expected = "invalid"
@@ -281,11 +265,7 @@ def generate_schema_cases(
                 encoding="utf-8",
                 validity=validity,
                 contract="json-schema-draft-2020-12-subset",
-                explanation=(
-                    f"Expected {expected}. Validator says {actual}."
-                    + (f" Broke {broken}." if broken else "")
-                    + (" Unsupported keywords were present." if problems else "")
-                ),
+                explanation=(f"Expected {expected}. Validator says {actual}." + (f" Broke {broken}." if broken else "") + (" Unsupported keywords were present." if problems else "")),
                 intended="One constraint at a time when the case is invalid.",
                 seed=seed,
                 parameters={

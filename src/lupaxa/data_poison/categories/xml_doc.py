@@ -12,15 +12,7 @@ from lupaxa.data_poison.catalogue import Options, fixed, parameterised
 _C = "xml"
 
 
-def _x(
-    identifier: str,
-    name: str,
-    payload: str,
-    validity: str,
-    risk: str,
-    why: str,
-    contract: str = "xml-syntax",
-) -> None:
+def _x(identifier: str, name: str, payload: str, validity: str, risk: str, why: str, contract: str = "xml-syntax") -> None:
     fixed(
         identifier,
         category=_C,
@@ -38,82 +30,18 @@ def _x(
 _x("xml.empty-element", "Empty Element", "<a/>", "valid", "mild", "An empty element.")
 _x("xml.nested", "Nested Elements", "<a><b>c</b></a>", "valid", "mild", "One child.")
 _x("xml.attributes", "Attributes", '<a b="c"/>', "valid", "mild", "One attribute.")
-_x(
-    "xml.namespaces",
-    "Namespaces",
-    '<a xmlns:p="urn:example"><p:b/></a>',
-    "valid",
-    "awkward",
-    "A prefixed element.",
-)
-_x(
-    "xml.cdata",
-    "CDATA",
-    "<a><![CDATA[x<y]]></a>",
-    "valid",
-    "awkward",
-    "CDATA that would be markup outside the section.",
-)
+_x("xml.namespaces", "Namespaces", '<a xmlns:p="urn:example"><p:b/></a>', "valid", "awkward", "A prefixed element.")
+_x("xml.cdata", "CDATA", "<a><![CDATA[x<y]]></a>", "valid", "awkward", "CDATA that would be markup outside the section.")
 _x("xml.entity", "Entity Reference", "<a>&amp;</a>", "valid", "awkward", "A predefined entity.")
 _x("xml.unicode", "Unicode Text", "<a>café</a>", "valid", "awkward", "Non-ASCII text.")
-_x(
-    "xml.escaped",
-    "Escaped Specials",
-    "<a>&lt;&gt;&amp;</a>",
-    "valid",
-    "mild",
-    "The predefined escapes.",
-)
+_x("xml.escaped", "Escaped Specials", "<a>&lt;&gt;&amp;</a>", "valid", "mild", "The predefined escapes.")
 _x("xml.missing-close", "Missing Close", "<a>", "malformed", "hostile", "No end tag.")
-_x(
-    "xml.mismatched-tags",
-    "Mismatched Tags",
-    "<a></b>",
-    "malformed",
-    "hostile",
-    "The end tag is a different name.",
-)
-_x(
-    "xml.bad-attribute-quotes",
-    "Invalid Attribute Quoting",
-    "<a b=c/>",
-    "malformed",
-    "hostile",
-    "An unquoted attribute value.",
-)
-_x(
-    "xml.duplicate-attributes",
-    "Duplicate Attributes",
-    '<a b="1" b="2"/>',
-    "malformed",
-    "hostile",
-    "The same attribute twice.",
-)
-_x(
-    "xml.bad-char-ref",
-    "Invalid Character Reference",
-    "<a>&#0;</a>",
-    "malformed",
-    "hostile",
-    "NUL is not a legal XML character.",
-)
-_x(
-    "xml.truncated",
-    "Truncated Document",
-    "<a",
-    "malformed",
-    "hostile",
-    "The start tag never finishes.",
-)
-_x(
-    "xml.bad-prefix",
-    "Unexpected Prefix",
-    "<p:a/>",
-    "invalid",
-    "hostile",
-    "A prefix with no declaration. This contract rejects it.",
-    "xml-namespaces",
-)
+_x("xml.mismatched-tags", "Mismatched Tags", "<a></b>", "malformed", "hostile", "The end tag is a different name.")
+_x("xml.bad-attribute-quotes", "Invalid Attribute Quoting", "<a b=c/>", "malformed", "hostile", "An unquoted attribute value.")
+_x("xml.duplicate-attributes", "Duplicate Attributes", '<a b="1" b="2"/>', "malformed", "hostile", "The same attribute twice.")
+_x("xml.bad-char-ref", "Invalid Character Reference", "<a>&#0;</a>", "malformed", "hostile", "NUL is not a legal XML character.")
+_x("xml.truncated", "Truncated Document", "<a", "malformed", "hostile", "The start tag never finishes.")
+_x("xml.bad-prefix", "Unexpected Prefix", "<p:a/>", "invalid", "hostile", "A prefix with no declaration. This contract rejects it.", "xml-namespaces")
 _x(
     "xml.entity-expansion",
     "Bounded Entity Expansion",

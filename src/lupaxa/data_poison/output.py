@@ -49,14 +49,7 @@ def render_encoded(cases: list[Case], kind: str) -> str:
     return "\n".join(lines) + ("\n" if lines else "")
 
 
-def write_cases(
-    cases: list[Case],
-    *,
-    fmt: str,
-    output: Path | None,
-    force: bool,
-    frame: str | None = None,
-) -> None:
+def write_cases(cases: list[Case], *, fmt: str, output: Path | None, force: bool, frame: str | None = None) -> None:
     """Write cases to a file, a directory, or stdout."""
     if fmt == "raw":
         _write_raw(cases, output=output, force=force, frame=frame)
@@ -90,10 +83,7 @@ def _write_bytes(body: bytes, output: Path | None, force: bool, *, binary: bool)
 
 def _write_raw(cases: list[Case], *, output: Path | None, force: bool, frame: str | None) -> None:
     if len(cases) > 1 and output is None and frame != "length-prefix":
-        raise UsageError(
-            "multiple raw cases need --output DIRECTORY or --frame length-prefix. "
-            "They are not concatenated."
-        )
+        raise UsageError("multiple raw cases need --output DIRECTORY or --frame length-prefix. They are not concatenated.")
     if output is not None and output.exists() and output.is_dir():
         from lupaxa.data_poison.manifest import write_directory
 
